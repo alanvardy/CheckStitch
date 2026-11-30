@@ -84,6 +84,25 @@ struct ContentView: View {
                         }
                     }
                 #endif
+                #if os(iOS)
+                    // Native bar items, not floating plates. Because the items
+                    // live in a real .toolbar inside the NavigationStack and the
+                    // binary is built with the iOS 27.1+ SDK, the system moves
+                    // them into the vertical bar on the iPhone Duo outer display
+                    // automatically. Each item is a Label with an SF Symbol so it
+                    // can ride the vertical axis; text-only items stay
+                    // horizontal (and disappear when no horizontal bar exists).
+                    .toolbar {
+                        if path.isEmpty {
+                            ToolbarItem(placement: .topBarLeading) {
+                                settingsButton
+                            }
+                            ToolbarItem(placement: .bottomBar) {
+                                createButton
+                            }
+                        }
+                    }
+                #endif
                 .navigationDestination(for: UUID.self) { id in
                     ChecklistDetailView(checklistID: id)
                 }
@@ -137,30 +156,6 @@ struct ContentView: View {
                     perform(action)
                 }
             }
-            #if os(iOS)
-                // The chrome plates float as overlays instead of toolbar
-                // items: iOS 26's navigation toolbar paints a translucent
-                // chip plate behind its buttons (visible on device), and an
-                // overlay button does not. The matching top padding keeps the
-                // 52×52 plates on one row (create leading, settings trailing);
-                // the empty-path guard keeps them off pushed screens, whose
-                // own toolbars own the top bar. Import/export live in the
-                // settings sheet, not on the root chrome.
-                .overlay(alignment: .topLeading) {
-                    if path.isEmpty {
-                        createButton
-                            .padding(.top, 8)
-                            .padding(.leading, 12)
-                    }
-                }
-                .overlay(alignment: .topTrailing) {
-                    if path.isEmpty {
-                        settingsButton
-                            .padding(.top, 8)
-                            .padding(.trailing, 12)
-                    }
-                }
-            #endif
         }
         .modifier(TextSizeModifier(textSize: textSize))
         .task {
@@ -369,77 +364,27 @@ struct ContentView: View {
         #endif
     }
 
-    /// iOS floats both plates over the content area as matched overlays
-    /// (see the overlay comment in `body`). A macOS title bar is about that
-    /// tall and draws its own button chrome, so macOS shows the plain glyph
-    /// and keeps the native style.
+    /// Native toolbar item. The platform's bar chrome draws the shape; there is
+    /// deliberately no CardPlate/checkStitchButton here (see SettingsView).
     private var createButton: some View {
-        #if os(iOS)
-            Button {
-                createChecklist()
-            } label: {
-                Image(systemName: "plus")
-                    .font(.title2.weight(.semibold))
-                    .foregroundStyle(CardPlate.iconForeground(for: colorScheme))
-                    .frame(width: 52, height: 52)
-                    .background {
-                        RoundedRectangle(cornerRadius: CardPlate.cornerRadius)
-                            .fill(CardPlate.iconPlateFill(for: colorScheme))
-                    }
-                    .overlay(
-                        RoundedRectangle(cornerRadius: CardPlate.cornerRadius)
-                            .stroke(CardPlate.border(for: colorScheme), lineWidth: 2)
-                    )
-                    .contentShape(Rectangle())
-            }
-            .accessibilityLabel("Create checklist")
-            .accessibilityIdentifier("createChecklistButton")
-            .checkStitchButton()
-        #else
-            Button {
-                createChecklist()
-            } label: {
-                Label("Create checklist", systemImage: "plus")
-            }
-            .accessibilityIdentifier("createChecklistButton")
-        #endif
+        Button {
+            createChecklist()
+        } label: {
+            Label("Create checklist", systemImage: "plus")
+        }
+        .accessibilityIdentifier("createChecklistButton")
     }
 
-    /// iOS floats the gear as its own 52×52 plate over the content area. A
-    /// macOS title bar is about that tall and draws its own button chrome, so
-    /// macOS shows the plain glyph and keeps the native style — mirroring how
-    /// the create button is built above.
+    /// Native toolbar item. The platform's bar chrome draws the shape; there is
+    /// deliberately no CardPlate/checkStitchButton here (see SettingsView).
     private var settingsButton: some View {
-        #if os(iOS)
-            Button {
-                settingsVM.begin(from: settingsSnapshot())
-            } label: {
-                Image(systemName: "gearshape")
-                    .font(.title2.weight(.semibold))
-                    .foregroundStyle(CardPlate.iconForeground(for: colorScheme))
-                    .frame(width: 52, height: 52)
-                    .background {
-                        RoundedRectangle(cornerRadius: CardPlate.cornerRadius)
-                            .fill(CardPlate.iconPlateFill(for: colorScheme))
-                    }
-                    .overlay(
-                        RoundedRectangle(cornerRadius: CardPlate.cornerRadius)
-                            .stroke(CardPlate.border(for: colorScheme), lineWidth: 2)
-                    )
-                    .contentShape(Rectangle())
-            }
-            .accessibilityLabel("Settings")
-            .accessibilityIdentifier("settingsButton")
-            .checkStitchButton()
-        #else
-            Button {
-                settingsVM.begin(from: settingsSnapshot())
-            } label: {
-                Label("Settings", systemImage: "gearshape")
-            }
-            .accessibilityLabel("Settings")
-            .accessibilityIdentifier("settingsButton")
-        #endif
+        Button {
+            settingsVM.begin(from: settingsSnapshot())
+        } label: {
+            Label("Settings", systemImage: "gearshape")
+        }
+        .accessibilityLabel("Settings")
+        .accessibilityIdentifier("settingsButton")
     }
 
     /// Shared by the macOS toolbar and the iOS in-content header row. The bare
@@ -532,13 +477,7 @@ struct ContentView: View {
                     )
                     .padding(.horizontal, ChecklistLayout.horizontalInset(layoutContext))
                 }
-                #if os(iOS)
-                    // Start below the floating 52×52 chrome plates (8pt top
-                    // inset + 52pt tall) with extra headroom below them.
-                    .padding(.top, CardPlate.checklistTopMargin)
-                #else
-                    .padding(.top, 16)
-                #endif
+                .padding(.top, 16)
                 .padding(.bottom, 16)
                 .frame(maxWidth: .infinity, alignment: .center)
             }
