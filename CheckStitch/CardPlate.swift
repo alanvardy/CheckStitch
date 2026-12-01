@@ -7,7 +7,7 @@ import SwiftUI
 /// can be asserted headlessly in tests — the rendered paint can't be.
 enum CardPlate {
     /// Corner radius for the checklist plate, matching the app's other rounded
-    /// chrome (the Settings gear, the create plate) at 14pt. SingleThread's
+    /// chrome (the selection action plates) at 14pt. SingleThread's
     /// plate is 10pt; CheckStitch keeps 14pt for local visual rhythm.
     ///
     /// `nonisolated` (like `ChecklistWidth.maxContentWidth`) so the decision
@@ -27,25 +27,18 @@ enum CardPlate {
         colorScheme == .dark ? Color.black : Color(red: 0.96, green: 0.95, blue: 0.94)
     }
 
-    /// Fill for the 52×52 plates behind the floating chrome icons (the
-    /// Settings gear and the create plus). Solid white in light mode so the
-    /// icons read as chips over a wallpaper or photo; solid black in dark
-    /// mode so a blue glyph and the tint ring stay crisp over a dark
-    /// background or photo.
+    /// Fill for the outlined action plates on the selection sheet (Select All /
+    /// export / confirm). Solid white in light mode so the plates read as chips
+    /// over a wallpaper or photo; solid black in dark mode so the tint stroke
+    /// stays crisp over a dark background or photo.
     nonisolated static func iconPlateFill(for colorScheme: ColorScheme) -> Color {
         colorScheme == .dark ? Color.black : Color.white
     }
 
-    /// Glyph color for the floating chrome icons: black over the white plate
-    /// in light mode, blue over the black plate in dark mode.
-    nonisolated static func iconForeground(for colorScheme: ColorScheme) -> Color {
-        colorScheme == .dark ? Color.blue : Color.black
-    }
-
-    /// Border/stroke color around the checklist card and chrome plates. Black
-    /// in light mode so the borders read alongside the black glyphs and
-    /// labels instead of clashing with the blue tint; blue in dark mode to
-    /// keep the ring crisp over the dark plate (matches `iconForeground`).
+    /// Border/stroke color around the checklist card. Black in light mode so
+    /// the borders read alongside the black glyphs and labels instead of
+    /// clashing with the blue tint; blue in dark mode to keep the ring crisp
+    /// over the dark plate.
     nonisolated static func border(for colorScheme: ColorScheme) -> Color {
         colorScheme == .dark ? Color.blue : Color.black
     }
