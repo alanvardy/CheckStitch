@@ -74,12 +74,11 @@ struct ContentView: View {
                                 editToggleButton
                             }
                         }
-                        // Folder creation is an edit-mode affordance, matching
-                        // the iOS in-content header button.
+                        // Folder creation is an edit-mode affordance, shared
+                        // with the iOS toolbar.
                         if !listVM.checklists.isEmpty && isEditing {
                             ToolbarItem(placement: .primaryAction) {
-                                Button("New Folder") { folderNameInput = ""; isCreatingFolder = true }
-                                    .accessibilityIdentifier("newFolderButton")
+                                newFolderButton
                             }
                         }
                     }
@@ -96,6 +95,16 @@ struct ContentView: View {
                         if path.isEmpty {
                             ToolbarItem(placement: .topBarLeading) {
                                 settingsButton
+                            }
+                            if !listVM.checklists.isEmpty {
+                                ToolbarItem(placement: .topBarTrailing) {
+                                    editToggleButton
+                                }
+                                if isEditing {
+                                    ToolbarItem(placement: .topBarTrailing) {
+                                        newFolderButton
+                                    }
+                                }
                             }
                             ToolbarItem(placement: .bottomBar) {
                                 createButton
@@ -387,17 +396,33 @@ struct ContentView: View {
         .accessibilityIdentifier("settingsButton")
     }
 
-    /// Shared by the macOS toolbar and the iOS in-content header row. The bare
-    /// "Edit" key is new; "Done" is already registered.
+    /// Shared by the macOS and iOS toolbars. The symbol is what lets the item
+    /// ride the iPhone Duo vertical bar; the title is what the overflow menu and
+    /// VoiceOver read.
     private var editToggleButton: some View {
-        Button(isEditing ? "Done" : "Edit") {
+        Button {
             withAnimation { isEditing.toggle() }
             if !isEditing {
                 draggingChecklistID = nil
                 draggingFolderID = nil
             }
+        } label: {
+            Label(isEditing ? "Done" : "Edit",
+                  systemImage: isEditing ? "checkmark" : "pencil")
         }
         .accessibilityIdentifier("editChecklistsButton")
+    }
+
+    /// Shared by the macOS and iOS toolbars; folder creation is an edit-mode
+    /// affordance on both.
+    private var newFolderButton: some View {
+        Button {
+            folderNameInput = ""
+            isCreatingFolder = true
+        } label: {
+            Label("New Folder", systemImage: "folder.badge.plus")
+        }
+        .accessibilityIdentifier("newFolderButton")
     }
 
     /// Layout context for the Duo outer screen in portrait; `.standard`
@@ -410,46 +435,6 @@ struct ContentView: View {
         GeometryReader { geometry in
             ScrollView {
                 VStack(spacing: 0) {
-                    #if os(iOS)
-                        // No toolbar on the iOS root, and both chrome corners
-                        // are taken by the create/settings plates, so the edit
-                        // toggle lives in the scroll content as a right-aligned
-                        // header row sharing the card's column margins. Plated
-                        // like the chrome buttons so it stays legible over the
-                        // photo.
-                        HStack {
-                            if isEditing {
-                                Button("New Folder") { folderNameInput = ""; isCreatingFolder = true }
-                                    .accessibilityIdentifier("newFolderButton")
-                                    .padding(.horizontal, 14)
-                                    .padding(.vertical, 6)
-                                    .background {
-                                        RoundedRectangle(cornerRadius: CardPlate.cornerRadius)
-                                            .fill(CardPlate.iconPlateFill(for: colorScheme))
-                                    }
-                                    .overlay(
-                                        RoundedRectangle(cornerRadius: CardPlate.cornerRadius)
-                                            .stroke(CardPlate.border(for: colorScheme), lineWidth: 2)
-                                    )
-                            }
-                            Spacer()
-                            editToggleButton
-                                .padding(.horizontal, 14)
-                                .padding(.vertical, 6)
-                                .background {
-                                    RoundedRectangle(cornerRadius: CardPlate.cornerRadius)
-                                        .fill(CardPlate.iconPlateFill(for: colorScheme))
-                                }
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: CardPlate.cornerRadius)
-                                        .stroke(CardPlate.border(for: colorScheme), lineWidth: 2)
-                                )
-                        }
-                        .frame(maxWidth: ChecklistLayout.maxContentWidth(
-                            viewportWidth: geometry.size.width, context: layoutContext))
-                        .padding(.horizontal, ChecklistLayout.horizontalInset(layoutContext))
-                        .padding(.bottom, 8)
-                    #endif
                     LazyVStack(spacing: 0) {
                         let looseMembers = listVM.checklists(in: nil)
                         ForEach(listVM.folders) { folder in
