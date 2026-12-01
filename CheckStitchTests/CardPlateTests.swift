@@ -12,10 +12,12 @@ struct CardPlateTests {
         #expect(CardPlate.plateFill(for: .light) == Color(red: 0.96, green: 0.95, blue: 0.94))
     }
 
-    /// Black plate keeps the light rows legible over a photo in dark mode.
+    /// Dark mode uses a translucent black plate so the wallpaper shows through
+    /// while the rows stay readable.
     @Test
-    func plateFillIsBlackInDarkMode() {
-        #expect(CardPlate.plateFill(for: .dark) == Color.black)
+    func plateFillIsTranslucentInDarkMode() {
+        #expect(CardPlate.plateFill(for: .dark) != Color.black)
+        #expect(CardPlate.plateFill(for: .dark) == Color.black.opacity(0.6))
     }
 
     /// The checklist plate radius matches the app's other rounded chrome
@@ -40,17 +42,15 @@ struct CardPlateTests {
         #expect(CardPlate.iconPlateFill(for: .dark) == Color.black)
     }
 
-    /// The card borders are black in light mode so they read with the
-    /// black glyphs and labels instead of clashing with the blue tint.
+    /// The run glyph is black on the off-white light plate.
     @Test
-    func borderIsBlackInLightMode() {
-        #expect(CardPlate.border(for: .light) == Color.black)
+    func runIconFillIsBlackInLightMode() {
+        #expect(CardPlate.runIconFill(for: .light) == Color.black)
     }
 
-    /// Dark mode keeps the blue border so the ring stays crisp over the black
-    /// plate, matching the blue glyph treatment.
+    /// The run glyph is white on the translucent dark plate.
     @Test
-    func borderIsBlueInDarkMode() {
-        #expect(CardPlate.border(for: .dark) == Color.blue)
+    func runIconFillIsWhiteInDarkMode() {
+        #expect(CardPlate.runIconFill(for: .dark) == Color.white)
     }
 }
