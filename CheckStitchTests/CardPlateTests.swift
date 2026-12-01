@@ -19,40 +19,28 @@ struct CardPlateTests {
     }
 
     /// The checklist plate radius matches the app's other rounded chrome
-    /// (the Settings gear, the create plate). The rendered shape can't be
+    /// (the selection action plates). The rendered shape can't be
     /// asserted headlessly — tests assert this decision instead.
     @Test
     func plateCornerRadiusIsFourteenPoints() {
         #expect(CardPlate.cornerRadius == 14)
     }
 
-    /// The chrome icon plates are solid white in light mode so the icons
+    /// The selection action plates are solid white in light mode so the plates
     /// read as chips over the wallpaper or photo.
     @Test
     func iconPlateFillIsWhiteInLightMode() {
         #expect(CardPlate.iconPlateFill(for: .light) == Color.white)
     }
 
-    /// Dark mode gives the chrome icons a solid black plate so the blue
-    /// glyph and tint ring stay crisp over a dark background or photo.
+    /// Dark mode gives the selection action plates a solid black plate so the
+    /// blue tint stroke stays crisp over a dark background or photo.
     @Test
     func iconPlateFillIsBlackInDarkMode() {
         #expect(CardPlate.iconPlateFill(for: .dark) == Color.black)
     }
 
-    /// The chrome icons stay black on the clear light plate.
-    @Test
-    func iconForegroundIsBlackInLightMode() {
-        #expect(CardPlate.iconForeground(for: .light) == Color.black)
-    }
-
-    /// The chrome icons turn blue on the black dark-mode plate.
-    @Test
-    func iconForegroundIsBlueInDarkMode() {
-        #expect(CardPlate.iconForeground(for: .dark) == Color.blue)
-    }
-
-    /// The card/chrome borders are black in light mode so they read with the
+    /// The card borders are black in light mode so they read with the
     /// black glyphs and labels instead of clashing with the blue tint.
     @Test
     func borderIsBlackInLightMode() {
@@ -60,7 +48,7 @@ struct CardPlateTests {
     }
 
     /// Dark mode keeps the blue border so the ring stays crisp over the black
-    /// plate, matching the blue glyph/chrome treatment.
+    /// plate, matching the blue glyph treatment.
     @Test
     func borderIsBlueInDarkMode() {
         #expect(CardPlate.border(for: .dark) == Color.blue)

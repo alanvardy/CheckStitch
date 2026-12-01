@@ -57,7 +57,7 @@ struct ContentView: View {
                 }
                 #if os(macOS)
                     .toolbar {
-                        ToolbarItem(placement: createButtonPlacement) {
+                        ToolbarItem(placement: .navigation) {
                             createButton
                         }
                         // macOS window actions belong in the title bar, and a
@@ -361,16 +361,6 @@ struct ContentView: View {
                 draggingFolderID = nil
             }
         }
-    }
-
-    /// `topBarLeading` is iOS-only; on macOS the leading navigation slot is
-    /// the same visual position.
-    private var createButtonPlacement: ToolbarItemPlacement {
-        #if os(iOS)
-            .topBarLeading
-        #else
-            .navigation
-        #endif
     }
 
     /// Native toolbar item. The platform's bar chrome draws the shape; there is
