@@ -21,10 +21,17 @@ enum CardPlate {
     nonisolated static let checklistRowHeight: CGFloat = 44
 
     /// Small content-sized high-contrast plate behind the checklist rows:
-    /// off-white in light, black in dark, so the rows stay readable over a
-    /// photo or wallpaper.
+    /// off-white in light, translucent black in dark, so the wallpaper shows
+    /// through while the rows stay readable over a photo or wallpaper.
     nonisolated static func plateFill(for colorScheme: ColorScheme) -> Color {
-        colorScheme == .dark ? Color.black : Color(red: 0.96, green: 0.95, blue: 0.94)
+        colorScheme == .dark ? Color.black.opacity(0.6) : Color(red: 0.96, green: 0.95, blue: 0.94)
+    }
+
+    /// Fill for the run (play) glyph in a checklist row: white in dark mode so
+    /// it reads on the translucent dark plate, black in light mode on the
+    /// off-white plate.
+    nonisolated static func runIconFill(for colorScheme: ColorScheme) -> Color {
+        colorScheme == .dark ? Color.white : Color.black
     }
 
     /// Fill for the outlined action plates on the selection sheet (Select All /
@@ -33,13 +40,5 @@ enum CardPlate {
     /// stays crisp over a dark background or photo.
     nonisolated static func iconPlateFill(for colorScheme: ColorScheme) -> Color {
         colorScheme == .dark ? Color.black : Color.white
-    }
-
-    /// Border/stroke color around the checklist card. Black in light mode so
-    /// the borders read alongside the black glyphs and labels instead of
-    /// clashing with the blue tint; blue in dark mode to keep the ring crisp
-    /// over the dark plate.
-    nonisolated static func border(for colorScheme: ColorScheme) -> Color {
-        colorScheme == .dark ? Color.blue : Color.black
     }
 }

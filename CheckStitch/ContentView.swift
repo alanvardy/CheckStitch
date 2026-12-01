@@ -446,10 +446,6 @@ struct ContentView: View {
                         RoundedRectangle(cornerRadius: CardPlate.cornerRadius)
                             .fill(CardPlate.plateFill(for: colorScheme))
                     }
-                    .overlay(
-                        RoundedRectangle(cornerRadius: CardPlate.cornerRadius)
-                            .stroke(CardPlate.border(for: colorScheme), lineWidth: 2)
-                    )
                     .padding(.horizontal, ChecklistLayout.horizontalInset(layoutContext))
                 }
                 .padding(.top, 16)
@@ -666,10 +662,6 @@ struct ContentView: View {
                 RoundedRectangle(cornerRadius: CardPlate.cornerRadius)
                     .fill(CardPlate.plateFill(for: colorScheme))
             }
-            .overlay(
-                RoundedRectangle(cornerRadius: CardPlate.cornerRadius)
-                    .stroke(CardPlate.border(for: colorScheme), lineWidth: 2)
-            )
             .padding(.horizontal, ChecklistLayout.horizontalInset(layoutContext))
             .padding(.top, 80)
         }
@@ -707,6 +699,7 @@ struct ContentView: View {
                         .foregroundStyle(.green)
                 } else {
                     Image(systemName: "play.circle.fill")
+                        .foregroundStyle(CardPlate.runIconFill(for: colorScheme))
                 }
             }
             .font(.title2)
